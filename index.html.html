@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAMX Coding Puzzle Arena</title>
+<style>
+:root{--bg:#080d1b;--panel:#111a30;--panel2:#17233e;--text:#edf4ff;--muted:#9eacc8;--cyan:#38d9ff;--green:#47e6a1;--red:#ff647c;--line:#263653}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0%,#172b50 0,transparent 35%),var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;min-height:100vh}
+.wrap{width:min(960px,92%);margin:30px auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}.brand{font-weight:900;letter-spacing:1.5px;font-size:clamp(20px,4vw,30px)}.brand span{color:var(--cyan)}.pill{border:1px solid var(--line);padding:8px 12px;border-radius:30px;color:var(--muted);font-size:12px}
+.hero,.panel{background:linear-gradient(145deg,rgba(23,35,62,.96),rgba(13,21,40,.96));border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 18px 55px #0005}
+.hero{text-align:center;margin-bottom:18px}.hero h1{font-size:clamp(27px,5vw,44px);margin:8px 0}.hero p{color:var(--muted);line-height:1.6;margin:8px auto;max-width:650px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.subject{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:left;color:var(--text);cursor:pointer;transition:.2s}.subject:hover{transform:translateY(-3px);border-color:var(--cyan);box-shadow:0 8px 25px #38d9ff18}.subject b{display:block;font-size:20px;margin:8px 0}.subject small{color:var(--muted)}.emoji{font-size:28px}
+button{font:inherit}.primary,.secondary{border:0;border-radius:12px;padding:12px 18px;font-weight:800;cursor:pointer}.primary{background:linear-gradient(90deg,#27bde8,#5477ff);color:white}.secondary{background:#263653;color:var(--text);border:1px solid #3a4d70}.primary:disabled{opacity:.45;cursor:not-allowed}
+.hidden{display:none!important}.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.stat{flex:1;min-width:110px;background:#0b1428;border:1px solid var(--line);border-radius:12px;padding:12px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:20px;display:block;margin-top:4px}
+.progress{height:8px;background:#263653;border-radius:20px;overflow:hidden;margin:14px 0 22px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--green));transition:width .25s}
+.qmeta{color:var(--cyan);font-weight:800;font-size:13px;letter-spacing:1px}.question{font-size:clamp(20px,3.5vw,28px);line-height:1.4;margin:14px 0 22px}.options{display:grid;gap:10px}.option{background:#0c162b;color:var(--text);border:1px solid #304361;border-radius:13px;padding:15px;text-align:left;cursor:pointer;transition:.15s}.option:hover:not(:disabled){border-color:var(--cyan);background:#142644}.option:disabled{cursor:default;opacity:1}.option.correct{border-color:var(--green);background:#10352d}.option.wrong{border-color:var(--red);background:#3a1c2a}.feedback{margin:16px 0;padding:13px;border-radius:12px;line-height:1.5}.feedback.good{background:#10352d;color:#9af5cb}.feedback.bad{background:#3a1c2a;color:#ffb1bd}.actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}.note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:18px;text-align:center}.result{text-align:center}.result h2{font-size:34px}.score{font-size:54px;font-weight:900;color:var(--green);margin:12px}.footer{text-align:center;color:#70809e;font-size:12px;margin:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top"><div class="brand">SAMX <span>CODING ARENA</span></div><div class="pill">HTML • CSS • JAVASCRIPT</div></header>
+ <section id="home">
+  <div class="hero"><div class="pill">LEVEL UP YOUR CODING KNOWLEDGE</div><h1>CODING PUZZLE <span style="color:var(--cyan)">ARENA</span></h1><p>Choose a subject, answer every puzzle correctly, and unlock the next question. A wrong answer keeps you on the same question.</p></div>
+  <div class="grid" id="subjects"></div>
+  <p class="note">5 subjects · 50 questions per subject · 250 quiz entries · 10 points per correct answer</p>
+ </section>
+ <section id="game" class="panel hidden">
+  <div class="actions" style="margin-top:0"><button class="secondary" onclick="goHome()">← Subjects</button><span class="pill" id="subjectName"></span></div>
+  <div class="stats"><div class="stat"><small>QUESTION</small><strong id="qCount">1 / 50</strong></div><div class="stat"><small>SCORE</small><strong id="score">0</strong></div><div class="stat"><small>STATUS</small><strong id="status">PLAYING</strong></div></div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="qmeta" id="qmeta">PUZZLE 01</div><div class="question" id="question"></div>
+  <div class="options" id="options"></div><div id="feedback" class="hidden"></div>
+  <div class="actions"><span class="pill">Correct answer unlocks next puzzle</span><button class="primary" id="nextBtn" disabled onclick="nextQuestion()">Next Question →</button></div>
+ </section>
+ <section id="result" class="panel result hidden"><div class="pill">SUBJECT COMPLETED</div><h2>Excellent work!</h2><div class="score" id="finalScore">500 / 500</div><p id="resultText"></p><button class="primary" onclick="goHome()">Choose another subject</button> <button class="secondary" onclick="replay()">Play again</button></section>
+ <div class="footer">Made for learners • SAMX CODING ARENA</div>
+</div>
+<script>
+const core = {
+"Python":[
+["Which keyword defines a function in Python?",["func","def","function","define"],1],
+["Which symbol starts a single-line comment?",["//","#","<!--","**"],1],
+["Which data type stores True or False?",["str","int","bool","list"],2],
+["Which brackets create a list?",["{}","()","[]","<>"],2],
+["Which function displays output?",["input()","print()","show()","write()"],1],
+["Which keyword starts a conditional branch?",["when","if","check","case"],1],
+["Which loop iterates over a sequence?",["repeat","foreach","for","loop"],2],
+["Which method adds an item to a list?",["push()","append()","addLast()","insertEnd()"],1],
+["Which built-in function gets the length of an object?",["size()","count()","len()","length()"],2],
+["Which value represents no value?",["null","undefined","None","void"],2]],
+"Java":[
+["Which method is the usual Java program entry point?",["start()","main()","run()","init()"],1],
+["Which keyword creates a class?",["struct","class","object","type"],1],
+["Which type stores whole numbers?",["double","char","int","boolean"],2],
+["Which keyword creates an object?",["new","make","create","object"],0],
+["Which symbol ends most Java statements?",[".",":",";","!"],2],
+["Which keyword inherits a class?",["implements","extends","inherits","super"],1],
+["Which keyword prevents a variable from being reassigned?",["static","final","const","fixed"],1],
+["Which collection stores unique elements?",["ArrayList","HashSet","LinkedList","Vector"],1],
+["Which block handles exceptions?",["catch","try","throw","final"],1],
+["Which access modifier allows access from anywhere?",["private","protected","public","default"],2]],
+"HTML":[
+["What does HTML stand for?",["Hyper Text Markup Language","High Transfer Machine Language","Home Tool Markup Language","Hyperlink Text Making Language"],0],
+["Which tag creates the largest standard heading?",["<h6>","<head>","<h1>","<heading>"],2],
+["Which tag inserts an image?",["<picture-src>","<img>","<image>","<src>"],1],
+["Which attribute provides an image URL?",["href","link","src","path"],2],
+["Which tag creates a hyperlink?",["<a>","<linker>","<url>","<href>"],0],
+["Which tag creates an unordered list?",["<ol>","<ul>","<li>","<list>"],1],
+["Which tag defines a table row?",["<td>","<th>","<tr>","<table-row>"],2],
+["Which element contains page metadata and title?",["<body>","<main>","<head>","<footer>"],2],
+["Which attribute connects a label to an input using its id?",["for","name","value","action"],0],
+["Which tag creates a line break?",["<break>","<lb>","<br>","<newline>"],2]],
+"C++":[
+["Which operator is used for output with cout?",[">>","<<","=>","::"],1],
+["Which header is commonly used for cout and cin?",["<stdio.h>","<iostream>","<string.h>","<conio.h>"],1],
+["Which keyword declares an integer variable?",["number","integer","int","whole"],2],
+["Which function is the usual program entry point?",["start()","main()","begin()","run()"],1],
+["Which operator checks equality?",["=","==","!=","<="],1],
+["Which keyword allocates memory dynamically?",["alloc","malloc only","new","create"],2],
+["Which access level hides class members from outside code?",["public","private","open","global"],1],
+["Which symbol ends a statement?",[";",":",".","#"],0],
+["Which container is a dynamic array in the standard library?",["vector","stack","queue","map"],0],
+["Which keyword is used to define a class?",["object","class","structonly","define"],1]],
+"C":[
+["Which function is the usual C program entry point?",["start()","main()","run()","begin()"],1],
+["Which header declares printf()?",["<stdlib.h>","<stdio.h>","<math.h>","<string.h>"],1],
+["Which format specifier is used for an int in printf?",["%f","%c","%d","%s"],2],
+["Which symbol ends a C statement?",[".",":",";","#"],2],
+["Which operator gets the address of a variable?",["*","&","%","@"],1],
+["Which operator dereferences a pointer?",["&","*","->>","#"],1],
+["Which loop executes its body at least once?",["for","while","do-while","if"],2],
+["Which keyword declares a read-only variable?",["fixed","const","staticonly","final"],1],
+["Which function reads formatted input?",["printf()","scanf()","puts()","strlen()"],1],
+["Which preprocessor directive includes a header?",["#define","#include","#header","#using"],1]]
+};
+const styles=[
+ q=>q,
+ q=>"Choose the correct answer: "+q,
+ q=>"Coding challenge: "+q,
+ q=>"Test your knowledge. "+q,
+ q=>"Select the best option. "+q
+];
+const subjects=[
+ {name:"Python",emoji:"🐍",desc:"Functions, lists, loops and data types"},
+ {name:"Java",emoji:"☕",desc:"Classes, objects, methods and collections"},
+ {name:"HTML",emoji:"🌐",desc:"Tags, attributes, forms and page structure"},
+ {name:"C++",emoji:"⚙️",desc:"OOP, operators, memory and STL"},
+ {name:"C Programming",emoji:"💻",desc:"Pointers, loops, functions and headers"}
+];
+let active="",bank=[],index=0,score=0,answered=false;
+const $=id=>document.getElementById(id);
+function buildBank(name){
+ const source=core[name],out=[];
+ source.forEach((item,i)=>styles.forEach((style,j)=>out.push({q:style(item[0]),opts:item[1],ans:item[2],id:i*5+j})));
+ return out.sort(()=>Math.random()-.5);
+}
+function init(){
+ $("subjects").innerHTML=subjects.map(s=>`<button class="subject" onclick="startGame('${s.name}')"><span class="emoji">${s.emoji}</span><b>${s.name}</b><small>${s.desc}</small><br><br><span class="pill">50 puzzles →</span></button>`).join("");
+}
+function startGame(name){active=name;bank=buildBank(name);index=0;score=0;$("home").classList.add("hidden");$("result").classList.add("hidden");$("game").classList.remove("hidden");$("subjectName").textContent=name.toUpperCase();render()}
+function render(){
+ answered=false;const q=bank[index];$("qCount").textContent=`${index+1} / ${bank.length}`;$("score").textContent=score;$("status").textContent="PLAYING";$("bar").style.width=(index/bank.length*100)+"%";$("qmeta").textContent=`PUZZLE ${String(index+1).padStart(2,"0")} · ${active.toUpperCase()}`;$("question").textContent=q.q;$("feedback").className="hidden";$("feedback").textContent="";$("nextBtn").disabled=true;
+ $("options").innerHTML=q.opts.map((o,i)=>`<button class="option" onclick="answer(${i})"><b>${String.fromCharCode(65+i)}.</b> &nbsp;${escapeHTML(o)}</button>`).join("");
+}
+function escapeHTML(s){return s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;")}
+function answer(choice){
+ if(answered)return;const q=bank[index],buttons=[...$("options").children];
+ if(choice===q.ans){answered=true;score+=10;buttons.forEach((b,i)=>{b.disabled=true;if(i===q.ans)b.classList.add("correct")});$("feedback").className="feedback good";$("feedback").textContent="✓ Correct! +10 points. The next puzzle is unlocked.";$("score").textContent=score;$("nextBtn").disabled=false;$("nextBtn").textContent=index===bank.length-1?"Finish Quiz →":"Next Question →"}
+ else{buttons[choice].classList.add("wrong");buttons[choice].disabled=true;$("feedback").className="feedback bad";$("feedback").textContent="✕ Not quite. Try another option. You must answer this question correctly to move on."}
+}
+function nextQuestion(){if(!answered)return;if(index<bank.length-1){index++;render()}else{ $("game").classList.add("hidden");$("result").classList.remove("hidden");$("finalScore").textContent=score+" / 500";$("resultText").textContent=`You completed all 50 ${active} puzzles. Correct answers: ${score/10} out of 50.`}}
+function goHome(){$("game").classList.add("hidden");$("result").classList.add("hidden");$("home").classList.remove("hidden")}
+function replay(){startGame(active)}
+init();
+</script>
+</body>
+</html>
